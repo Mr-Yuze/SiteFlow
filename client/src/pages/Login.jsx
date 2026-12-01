@@ -50,7 +50,7 @@ function Login() {
       }
     }
   }catch (error) {
-    alert(error.response?.data?.message || "Login failed");
+    alert(error.response?.data?.message);
     console.log(error.response?.data);
   }
 }
