@@ -1,43 +1,59 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Login.css";
-import {useLocation, useNavigate } from "react-router-dom";
+import API from "../component/api";
 
 function Login() {
-  const [mail, setmail] = useState("")
-  const [Pass, setPass] = useState("")
-  const [id,setid] = useState("")
-  const location = useLocation()
-  const navigate = useNavigate()
-  
-  
-  const reg=location.state
-  
+  const navigate = useNavigate();
+  const [formdata, setformdata] = useState({
+    id: "",
+    email: "",
+    password: ""
+  });
 
-  const pred =(e)=>{
+  function handle(e) {
+    setformdata({
+      ...formdata,
+      [e.target.name]: e.target.value
+    });
+  }
+
+  async function pred(e) {
     e.preventDefault();
-    if(reg.email===mail && reg.password===Pass && reg.id===id){
-      console.log("successfull")
-      if (id.startsWith("W-")) {
-        navigate("/worker");
-      }
-      else if (id.startsWith("S-")) {
-        navigate("/supervisor");
-      }
-      else if (id.startsWith("M-")) {
-        navigate("/manager");
-      }
-      else if (id.startsWith("C-")) {
-        navigate("/contractor");
-      }
-      else if (id.startsWith("A-")) {
-        navigate("/admin");
+    try {
+      const response = await API.post("/api/users/login", {
+        id: formdata.id,
+        email: formdata.email,
+        password: formdata.password
+      });
+      if (response.data.success === true) {
+        if (formdata.id.startsWith("W-")) {
+          alert("Worker Login Successful");
+          navigate("/worker", {
+            state: {
+              ...response.data.user,
+              id: formdata.id
+            }
+          });
+        } 
+      else if (formdata.id.startsWith("A-")) {
+        alert("Admin Login Successful");
+        navigate("/admin", {
+          state: {
+            ...response.data.user,
+            id: formdata.id
+          }
+        });
       }
       else {
-        console.log("Invalid ID");
-        
+        alert("Invalid ID");
       }
     }
+  }catch (error) {
+    alert(error.response?.data?.message || "Login failed");
+    console.log(error.response?.data);
   }
+}
 
   return (
     <div className="login-container" id="logindiv">
@@ -47,11 +63,11 @@ function Login() {
 
         <form onSubmit={pred}>
             <label>ID:</label>
-            <input type="text" placeholder="Enter the ID:" value={id} onChange={(e)=>setid(e.target.value)}/><br></br>
+            <input type="text" placeholder="Enter the ID:" name="id"value={formdata.id} onChange={handle}/><br></br>
             <label>Email:</label>
-            <input type="email" placeholder="Enter the Email:" required value={mail} onChange={(e)=>setmail(e.target.value)} /> <br></br>
+            <input type="email" placeholder="Enter the Email:" required name="email" value={formdata.email} onChange={handle} /> <br></br>
             <label>Password:</label>
-            <input type="password" placeholder="Enter the Password" required value={Pass} onChange={(e)=>setPass(e.target.value)} /> <br></br>
+            <input type="password" placeholder="Enter the Password"  required  name="password" value={formdata.password} onChange={handle} /> <br></br>
             <br></br>
             <center><button id="sub" type="submit">SUBMIT</button></center>
         </form>
