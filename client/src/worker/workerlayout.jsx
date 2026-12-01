@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, Outlet } from "react-router-dom";
 
 function Workerlayout() {
     return ( 
@@ -7,6 +7,7 @@ function Workerlayout() {
             <nav>
                 <Link to="workerdashboard">Dashboard</Link>
             </nav>
+            <Outlet/>
         </div>
      );
 }
