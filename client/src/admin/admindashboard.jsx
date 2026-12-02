@@ -1,44 +1,7 @@
-import { useState, useEffect } from "react";
-import API from "../component/api";
-function Adashboard() {
-    const [userdata, setUserdata] = useState([]);
-    useEffect(() => {
-    const getdata = async () => {
-    try {
-        const response = await API.get("/api/users/getUsers");
-        if (response.data.success === true) {
-            setUserdata(response.data.data);
-        }else{
-            console.log(response.data.message);
-        }
-    } catch (error) {
-        console.log(error.message);
-    }};
-getdata();
-}, []);
-    return (
-    <div>
-        <h1>Admin Dashboard</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th>S.no</th>
-                    <th>User ID</th>
-                    <th>Email</th>
-                </tr>
-            </thead>
-            <tbody>
-                {userdata.map((user, index) => (
-                    <tr key={user.id}>
-                        <td>{index + 1}</td>
-                        <td>{user._id}</td>
-                        <td>{user.email}</td>
-                    </tr>
-                ))}
-            </tbody>
-        </table>
-    </div>
+function AdminDashboard() {
+    return ( 
+        <div>AdminDashboard</div>
     );
 }
 
-export default Adashboard;
+export default AdminDashboard;

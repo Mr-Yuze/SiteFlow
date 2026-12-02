@@ -1,8 +1,11 @@
 const User = require("../model/user")
 const bcrypt =require("bcrypt")
+const jwt = require("jsonwebtoken")
+const dotenv = require("dotenv")
+dotenv.config()
 const registerUser = async(req, res) =>{
     try{
-        const { id, email, password } = req.body
+        const { name, email, password , age} = req.body
 
         //if( !username || !email || !password){
             //return res.status(400).json({
@@ -25,9 +28,10 @@ const registerUser = async(req, res) =>{
 
 
         const data = new User({
-            id,
+            name,
             email,
             password:hp,
+            age
         })
 
         await data.save()
@@ -38,23 +42,23 @@ const registerUser = async(req, res) =>{
         })
 
     }catch(error){
-        console.log(error);
-        if(error.message==="ValidationError"){
-            return res.status(400).json({
+        if(error.message==="validationerror"){
+            res.status(400).json({
                 success:false,
                 message:error.message
-            });
+            })
         }
         if(error.code===11000){
-            return res.status(409).json({
+            res.status(409).json({
                 success:false,
                 message:"email alr exists"
-            });
+            })
         }
         res.status(500).json({
             success: false,
             message: "Registraiton failed",
-        });
+            data: error
+        })
     }
 }
 const loginUser = async(req,res) =>{
@@ -76,13 +80,25 @@ const loginUser = async(req,res) =>{
                 message:"no user id found"
             })
         }
+
+        const token = jwt.sign({
+            id:user._id,
+            role:"user"
+        },
+        process.env.JWT_SECRET,{
+            expiresIn:"1d"
+        }
+    )
+
         res.status(200).json({
                 success: true,
         message: "login success",
+        token: token,
         user: {
-            id: user.id,
+            username: user.name,
             email: user.email
-        }})
+        }
+        })
     } catch(error){
         res.status(500).json({
             success:false,

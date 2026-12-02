@@ -6,6 +6,7 @@ import Wdashboard from './worker/workerdashboard'
 import Workerlayout from './worker/workerlayout'
 import Adminlayout from './admin/adminlayout';
 import Adashboard from './admin/admindashboard';
+import Userdetails from './admin/userdetails';
 
 function App() {
   return (
@@ -17,7 +18,8 @@ function App() {
           <Route path="dashboard" element={<Wdashboard />} />
         </Route>
         <Route path="/admin" element={<Adminlayout/>}>
-          <Route path="dashboard" element={<Adashboard/>}/>
+          <Route path="adashboard" element={<Adashboard/>}/>
+          <Route path="userdetails" element={<Userdetails/>}/>
         </Route> 
       </Routes>
     </BrowserRouter>

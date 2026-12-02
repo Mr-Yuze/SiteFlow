@@ -27,6 +27,7 @@ function Login() {
         password: formdata.password
       });
       if (response.data.success === true) {
+        localStorage.setItem("token",response.data.token)
         if (formdata.id.startsWith("W-")) {
           alert("Worker Login Successful");
           navigate("/worker", {
