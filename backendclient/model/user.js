@@ -18,6 +18,10 @@ const userSchema = new mongoose.Schema({
         type:String,
         require:true,
         minlength:[8,"more than 8"]
+    },
+    role:{
+        type: String,
+        default : "user"
     }
 });
 

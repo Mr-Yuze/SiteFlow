@@ -21,7 +21,7 @@ function Login() {
   async function pred(e) {
     e.preventDefault();
     try {
-      const response = await API.post("/api/users/login", {
+      const response = await API.post("/api/auth/login", {
         id: formdata.id,
         email: formdata.email,
         password: formdata.password
