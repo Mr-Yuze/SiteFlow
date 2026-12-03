@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Login.css";
 import API from "../component/api";
+import {jwtDecode} from "jwt-decode"
 
 function Login() {
   const navigate = useNavigate();
@@ -28,6 +29,7 @@ function Login() {
       });
       if (response.data.success === true) {
         localStorage.setItem("token",response.data.token)
+        const decode=jwtDecode(response.data.token)
         if (formdata.id.startsWith("W-")) {
           alert("Worker Login Successful");
           navigate("/worker", {
