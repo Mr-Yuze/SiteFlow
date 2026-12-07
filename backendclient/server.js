@@ -2,8 +2,7 @@ const express = require("express")
 const cors = require("cors")
 
 const app = express()
-app.use(cors())
-app.use(express.json())
+
 
 app.get("/api/get", (reg,res)=>{
     res.json({
@@ -16,14 +15,40 @@ const dotenv = require("dotenv")
 dotenv.config()
 connectDB()
 
+const allowedorigins=[
+    "http://localhost:5173"
+]
+
 const UserRoutes = require("./routes/userRoutes")
 const AuthRoutes = require("./routes/authRoutes")
 const errorhandling = require("./middleware/errorhandlingmiddleware")
-app.use("/api/users",UserRoutes)
-app.use("/api/auth",AuthRoutes)
+const ratelimit = require("./middleware/ratelimitmiddleware")
+const { use } = require("react")
+const corsOption={
+    origin:function(origin,callback){
+        if(!origin){
+            return callback(null,true)
+        } 
+        if(allowedorigins.includes(origin)){
+            callback(null,true)
+
+        }else{
+            callback(new Error("not allowed by CORS"))
+        }
+    },
+    methods : ["GET","POST","PUT","DELETE","PATCH","OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+    
+}
+
+app.use(cors(corsOption))
+app.use(express.json())
+app.use(ratelimit)
+app.use("/api/users",ratelimit,UserRoutes)
+app.use("/api/auth",ratelimit,AuthRoutes)
 app.use(errorhandling)
 app.listen(5001,()=>{
     console.log("server running at 5001")
     console.log("success")
 
-})
+})  
